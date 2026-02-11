@@ -393,6 +393,13 @@ select{
   }
   .clueBox ul{font-size:13px}
 
+
+.quizQ{margin:10px 0;padding:10px 12px;border:1px solid var(--stroke);border-radius:14px;background:rgba(255,255,255,.02)}
+.quizQ p{margin:0 0 8px;font-weight:700}
+.quizQ label{display:block;margin:6px 0;color:var(--muted);font-size:13px}
+.keyBox{margin-top:10px;padding:10px 12px;border:1px dashed rgba(124,255,178,.55);border-radius:14px;background:rgba(124,255,178,.08);font-family:var(--mono);font-size:12px;color:var(--ok)}
+.smallList{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -410,13 +417,14 @@ select{
   <div class="wrap">
     <section class="card left">
       <div class="sectionTitle">Inicio del recurso</div>
-      <div class="note">Ingresa tu nombre. Luego haz clic en un tema del mapa para abrir el contenido.</div>
+      <div class="note">Ingresa tu nombre (debe estar en la lista de estudiantes). Luego haz clic en un tema del mapa para abrir el contenido.</div>
       <div class="inputRow">
         <input id="nameInput" type="text" placeholder="Escribe tu nombre y apellido..." />
         <button class="btn primary" id="saveName">Guardar</button>
         <button class="btn ghost" id="resetAll">Reiniciar</button>
       </div>
       <div class="hintBar" id="gateMsg"><b>📌</b> Debes guardar un nombre para abrir temas.</div>
+      <ul class="smallList" id="allowedList"></ul>
 
       <div class="block" style="margin-top:14px">
         <div class="activityTitle">Navegación</div>
@@ -434,6 +442,7 @@ select{
         <div class="activityTitle">Progreso</div>
         <div class="activitySub">El puntaje sube cuando completas actividades.</div>
         <div class="hintBar" id="progText"><b>⭐</b> Avance: 0 de 10</div>
+        <div class="actionRow"><button class="btn primary" id="downloadReport">Descargar informe de calificación</button></div>
       </div>
     </section>
 
@@ -443,7 +452,7 @@ select{
       <div class="mapWrap">
         <div class="mapCard">
           <svg viewBox="0 0 2048 1365" width="100%" height="auto" preserveAspectRatio="xMidYMid meet" xmlns:xlink="http://www.w3.org/1999/xlink">
-            <image href="assets/mapa_unidad3.png" xlink:href="assets/mapa_unidad3.png" x="0" y="0" width="2048" height="1365"/>
+            <image href="mapa_unidad3.png" xlink:href="mapa_unidad3.png" x="0" y="0" width="2048" height="1365"/>
             <rect class="mapHot" x="80"  y="410" width="330" height="480" onclick="openTopic('t1')"/>
             <rect class="mapHot" x="420" y="410" width="290" height="480" onclick="openTopic('t2')"/>
             <rect class="mapHot" x="725" y="410" width="290" height="480" onclick="openTopic('t3')"/>
@@ -575,40 +584,82 @@ select{
 
         <div class="actionRow">
           <button class="btn" onclick="openTopic('t2')">Siguiente: Tema 2</button>
+          <button class="btn ghost" onclick="openTopic('t3')">Ir a Tema 3</button>
+          <button class="btn ghost" onclick="openTopic('t4')">Ir a Tema 4</button>
+          <button class="btn ghost" onclick="openTopic('t5')">Ir a Tema 5</button>
         </div>
       </div>
 
       <div id="t2" class="topic">
-        <div class="topicHead"><h2>Tema 2 — Elementos del paisaje</h2><div class="pill">TEORÍA</div></div>
-        <div class="block"><h3>Resumen</h3><p class="desc">Modelo parche–matriz–corredor; bordes y disturbios; conectividad estructural y funcional; permeabilidad de la matriz.</p></div>
-        <div class="actionRow">
-          <button class="btn" onclick="openTopic('t1')">Volver Tema 1</button>
-          <button class="btn" onclick="openTopic('t3')">Siguiente: Tema 3</button>
+        <div class="topicHead"><h2>Tema 2 — Elementos del paisaje</h2><div class="pill">TEORÍA + PRUEBA</div></div>
+        <div class="block">
+          <h3>Parte teórica</h3>
+          <p class="desc">Los elementos estructurales del paisaje son <b>parche</b>, <b>matriz</b>, <b>corredor</b> y <b>borde</b>. Su combinación define la conectividad ecológica, los movimientos de fauna y la resiliencia frente a disturbios.</p>
+          <ul class="desc"><li><b>Parche:</b> unidad homogénea de hábitat.</li><li><b>Matriz:</b> cobertura dominante entre parches.</li><li><b>Corredor:</b> enlace funcional entre parches.</li><li><b>Borde:</b> transición entre coberturas con cambios ambientales.</li></ul>
         </div>
+        <div class="block">
+          <h3>Prueba — Tema 2</h3>
+          <div class="quizQ"><p>1) ¿Qué elemento domina el espacio entre parches?</p><label><input type="radio" name="q_t2_1" value="a"> Corredor</label><label><input type="radio" name="q_t2_1" value="b"> Matriz</label><label><input type="radio" name="q_t2_1" value="c"> Borde</label></div>
+          <div class="quizQ"><p>2) ¿Qué favorece la conectividad entre parches?</p><label><input type="radio" name="q_t2_2" value="a"> Corredor ecológico</label><label><input type="radio" name="q_t2_2" value="b"> Aislamiento total</label><label><input type="radio" name="q_t2_2" value="c"> Eliminar vegetación ribereña</label></div>
+          <div class="actionRow"><button class="btn primary" id="btnQuizT2">Calificar prueba Tema 2</button></div>
+          <div class="hintBar" id="quizResT2"><b>📝</b> Resuelve ambas preguntas para calificar.</div>
+          <div class="keyBox" id="keyT2">🔐 Clave del tema 2: pendiente.</div>
+        </div>
+        <div class="actionRow"><button class="btn" onclick="openTopic('t1')">Volver Tema 1</button><button class="btn" onclick="openTopic('t3')">Siguiente: Tema 3</button></div>
       </div>
 
       <div id="t3" class="topic">
-        <div class="topicHead"><h2>Tema 3 — Escala</h2><div class="pill">TEORÍA</div></div>
-        <div class="block"><h3>Resumen</h3><p class="desc">Grano y extensión; el cambio de escala modifica patrones observables; siempre reportar escala y fuente/cartografía.</p></div>
-        <div class="actionRow">
-          <button class="btn" onclick="openTopic('t2')">Volver Tema 2</button>
-          <button class="btn" onclick="openTopic('t4')">Siguiente: Tema 4</button>
+        <div class="topicHead"><h2>Tema 3 — Escala</h2><div class="pill">TEORÍA + PRUEBA</div></div>
+        <div class="block">
+          <h3>Parte teórica</h3>
+          <p class="desc">La escala tiene dos componentes: <b>grano</b> (resolución mínima de análisis) y <b>extensión</b> (área total observada). Cambiar escala altera los patrones detectados y las decisiones de manejo.</p>
+          <ul class="desc"><li>Escalas finas: detalles locales.</li><li>Escalas gruesas: tendencias regionales.</li><li>Siempre reporta cartografía y resolución.</li></ul>
         </div>
+        <div class="block">
+          <h3>Prueba — Tema 3</h3>
+          <div class="quizQ"><p>1) ¿Qué describe el grano?</p><label><input type="radio" name="q_t3_1" value="a"> El tamaño mínimo de unidad analizada</label><label><input type="radio" name="q_t3_1" value="b"> La cantidad de especies</label><label><input type="radio" name="q_t3_1" value="c"> El índice de borde</label></div>
+          <div class="quizQ"><p>2) ¿Qué ocurre al cambiar la escala de estudio?</p><label><input type="radio" name="q_t3_2" value="a"> Nada, los patrones son iguales</label><label><input type="radio" name="q_t3_2" value="b"> Cambian los patrones observables</label><label><input type="radio" name="q_t3_2" value="c"> Solo cambia el color del mapa</label></div>
+          <div class="actionRow"><button class="btn primary" id="btnQuizT3">Calificar prueba Tema 3</button></div>
+          <div class="hintBar" id="quizResT3"><b>📝</b> Resuelve ambas preguntas para calificar.</div>
+          <div class="keyBox" id="keyT3">🔐 Clave del tema 3: pendiente.</div>
+        </div>
+        <div class="actionRow"><button class="btn" onclick="openTopic('t2')">Volver Tema 2</button><button class="btn" onclick="openTopic('t4')">Siguiente: Tema 4</button></div>
       </div>
 
       <div id="t4" class="topic">
-        <div class="topicHead"><h2>Tema 4 — Atributos del paisaje</h2><div class="pill">TEORÍA</div></div>
-        <div class="block"><h3>Resumen</h3><p class="desc">Composición, configuración, heterogeneidad, fragmentación, conectividad; dinámica temporal del uso/cobertura.</p></div>
-        <div class="actionRow">
-          <button class="btn" onclick="openTopic('t3')">Volver Tema 3</button>
-          <button class="btn" onclick="openTopic('t5')">Siguiente: Tema 5</button>
+        <div class="topicHead"><h2>Tema 4 — Atributos del paisaje</h2><div class="pill">TEORÍA + PRUEBA</div></div>
+        <div class="block">
+          <h3>Parte teórica</h3>
+          <p class="desc">Los atributos principales del paisaje incluyen <b>composición</b>, <b>configuración</b>, <b>fragmentación</b> y <b>conectividad</b>. Estos permiten evaluar calidad de hábitat y priorizar restauración.</p>
+          <ul class="desc"><li>Composición: proporciones de coberturas.</li><li>Configuración: arreglo espacial de los elementos.</li><li>Fragmentación: división del hábitat.</li><li>Conectividad: facilidad de movimiento biológico.</li></ul>
         </div>
+        <div class="block">
+          <h3>Prueba — Tema 4</h3>
+          <div class="quizQ"><p>1) ¿Qué mide la composición?</p><label><input type="radio" name="q_t4_1" value="a"> La proporción de tipos de cobertura</label><label><input type="radio" name="q_t4_1" value="b"> Solo el clima</label><label><input type="radio" name="q_t4_1" value="c"> Únicamente la altitud</label></div>
+          <div class="quizQ"><p>2) ¿Cuál es un efecto típico de la fragmentación?</p><label><input type="radio" name="q_t4_2" value="a"> Mayor aislamiento de parches</label><label><input type="radio" name="q_t4_2" value="b"> Aumento automático de conectividad</label><label><input type="radio" name="q_t4_2" value="c"> Desaparición de bordes</label></div>
+          <div class="actionRow"><button class="btn primary" id="btnQuizT4">Calificar prueba Tema 4</button></div>
+          <div class="hintBar" id="quizResT4"><b>📝</b> Resuelve ambas preguntas para calificar.</div>
+          <div class="keyBox" id="keyT4">🔐 Clave del tema 4: pendiente.</div>
+        </div>
+        <div class="actionRow"><button class="btn" onclick="openTopic('t3')">Volver Tema 3</button><button class="btn" onclick="openTopic('t5')">Siguiente: Tema 5</button></div>
       </div>
 
       <div id="t5" class="topic">
-        <div class="topicHead"><h2>Tema 5 — Teoría de biogeografía de islas</h2><div class="pill">TEORÍA</div></div>
-        <div class="block"><h3>Resumen</h3><p class="desc">Equilibrio inmigración–extinción; relación área–especies (S=c·A^z); aislamiento y tamaño influyen en riqueza y persistencia.</p></div>
-        <div class="actionRow"><button class="btn" onclick="openTopic('t4')">Volver Tema 4</button></div>
+        <div class="topicHead"><h2>Tema 5 — Teoría de biogeografía de islas</h2><div class="pill">TEORÍA + PRUEBA</div></div>
+        <div class="block">
+          <h3>Parte teórica</h3>
+          <p class="desc">La teoría de MacArthur y Wilson plantea un equilibrio entre <b>inmigración</b> y <b>extinción</b>. Islas más grandes y menos aisladas tienden a mantener mayor riqueza de especies.</p>
+          <ul class="desc"><li>Relación área-especies: S = c·A^z.</li><li>Mayor aislamiento reduce inmigración.</li><li>Islas pequeñas suelen tener mayor riesgo de extinción local.</li></ul>
+        </div>
+        <div class="block">
+          <h3>Prueba — Tema 5</h3>
+          <div class="quizQ"><p>1) ¿Qué factor aumenta normalmente la riqueza de especies?</p><label><input type="radio" name="q_t5_1" value="a"> Mayor área de la isla</label><label><input type="radio" name="q_t5_1" value="b"> Aislamiento extremo</label><label><input type="radio" name="q_t5_1" value="c"> Eliminación de hábitat</label></div>
+          <div class="quizQ"><p>2) La teoría de islas se basa en el balance entre:</p><label><input type="radio" name="q_t5_2" value="a"> Fotosíntesis y respiración</label><label><input type="radio" name="q_t5_2" value="b"> Inmigración y extinción</label><label><input type="radio" name="q_t5_2" value="c"> Precipitación y evaporación</label></div>
+          <div class="actionRow"><button class="btn primary" id="btnQuizT5">Calificar prueba Tema 5</button></div>
+          <div class="hintBar" id="quizResT5"><b>📝</b> Resuelve ambas preguntas para calificar.</div>
+          <div class="keyBox" id="keyT5">🔐 Clave del tema 5: pendiente.</div>
+        </div>
+        <div class="actionRow"><button class="btn" onclick="openTopic('t4')">Volver Tema 4</button><button class="btn" onclick="openTopic('t1')">Ir al Tema 1</button></div>
       </div>
     </section>
   </div>
@@ -616,7 +667,14 @@ select{
 
 <script>
 
-const STORE_KEY = "eco_u3_ui2style_v4";
+const STORE_KEY = "eco_u3_ui2style_v5";
+const ALLOWED_STUDENTS = []; // Si está vacío, se permite cualquier nombre válido (>=3 caracteres).
+const TOPIC_QUIZ_CONFIG = {
+  t2: {questions:["q_t2_1","q_t2_2"], answers:["b","a"], doneKey:"quiz_t2_done"},
+  t3: {questions:["q_t3_1","q_t3_2"], answers:["a","b"], doneKey:"quiz_t3_done"},
+  t4: {questions:["q_t4_1","q_t4_2"], answers:["a","a"], doneKey:"quiz_t4_done"},
+  t5: {questions:["q_t5_1","q_t5_2"], answers:["a","b"], doneKey:"quiz_t5_done"}
+};
 const WS_GRID = [["Z", "P", "A", "C", "O", "N", "E", "C", "T", "I", "V", "I", "D", "A", "D", "S", "L", "Z"], ["A", "N", "E", "W", "N", "K", "U", "T", "B", "Q", "K", "F", "O", "P", "Y", "Z", "U", "D"], ["R", "P", "R", "M", "D", "H", "Z", "J", "K", "H", "M", "O", "S", "A", "I", "C", "O", "B"], ["U", "C", "G", "C", "E", "B", "I", "V", "D", "E", "X", "W", "J", "B", "J", "W", "Z", "N"], ["N", "O", "E", "O", "O", "O", "R", "A", "I", "T", "T", "A", "U", "P", "F", "A", "R", "Z"], ["M", "N", "N", "M", "Z", "F", "T", "I", "S", "E", "A", "Z", "P", "N", "J", "M", "Z", "R"], ["Y", "F", "O", "P", "L", "V", "A", "P", "T", "R", "H", "I", "Z", "Y", "K", "N", "C", "W"], ["Y", "I", "I", "O", "B", "A", "M", "V", "U", "O", "R", "K", "T", "B", "G", "W", "C", "Z"], ["C", "G", "C", "S", "R", "K", "O", "X", "R", "G", "O", "K", "B", "A", "X", "W", "Z", "G"], ["C", "U", "A", "I", "N", "P", "Q", "D", "B", "E", "S", "E", "U", "R", "B", "E", "D", "I"], ["W", "R", "T", "C", "R", "V", "N", "C", "I", "N", "F", "C", "V", "V", "S", "T", "M", "L"], ["R", "A", "N", "I", "F", "M", "P", "K", "O", "E", "K", "J", "D", "C", "H", "W", "A", "Q"], ["C", "C", "E", "O", "X", "H", "S", "V", "F", "I", "O", "R", "A", "J", "Y", "I", "P", "V"], ["U", "I", "M", "N", "H", "I", "M", "J", "A", "D", "M", "L", "G", "X", "W", "Z", "I", "B"], ["A", "O", "G", "K", "I", "U", "N", "G", "H", "A", "A", "R", "Y", "G", "B", "D", "E", "O"], ["A", "N", "A", "R", "I", "S", "E", "H", "Z", "D", "X", "Y", "D", "A", "K", "W", "T", "R"], ["X", "H", "R", "J", "M", "Z", "B", "U", "C", "O", "R", "R", "E", "D", "O", "R", "N", "D"], ["L", "J", "F", "M", "J", "P", "A", "R", "C", "H", "E", "Y", "O", "Y", "B", "L", "M", "E"]];
 const WS_WORDS = ["HETEROGENEIDAD", "FRAGMENTACION", "CONECTIVIDAD", "CONFIGURACION", "COMPOSICION", "CORREDOR", "MATRIZ", "PARCHE", "BORDE", "MOSAICO", "ESCALA", "DISTURBIO"];
 const CW_GRID = [["#", "#", "#", "#", "#", "#", "#", "#", "I", "#", "#", "C", "#", "#", "T", "#", "S", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "O", "#", "#", "O", "#", "#", "R", "#", "C", "#", "#"], ["#", "B", "#", "#", "#", "#", "C", "O", "N", "E", "C", "T", "I", "V", "I", "D", "A", "D", "#"], ["M", "O", "S", "A", "I", "C", "O", "#", "#", "#", "#", "O", "#", "#", "Z", "#", "L", "#", "#"], ["#", "R", "#", "#", "#", "#", "N", "#", "#", "F", "#", "N", "#", "#", "#", "#", "A", "#", "#"], ["#", "D", "#", "C", "#", "#", "F", "#", "#", "R", "#", "O", "#", "#", "#", "#", "#", "#", "#"], ["#", "E", "#", "O", "#", "#", "I", "#", "#", "A", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "R", "#", "#", "G", "#", "#", "G", "#", "#", "P", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "R", "#", "#", "U", "#", "#", "M", "#", "#", "A", "#", "P", "#", "#", "#", "#"], ["#", "#", "H", "E", "T", "E", "R", "O", "G", "E", "N", "E", "I", "D", "A", "D", "#", "#", "#"], ["#", "#", "#", "D", "#", "#", "A", "#", "#", "N", "#", "#", "S", "#", "R", "#", "#", "#", "#"], ["#", "#", "#", "O", "#", "#", "C", "#", "C", "T", "#", "#", "A", "#", "C", "#", "#", "#", "#"], ["#", "#", "#", "R", "#", "#", "I", "#", "O", "A", "#", "#", "J", "#", "H", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "O", "#", "M", "C", "#", "#", "E", "#", "E", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "N", "#", "P", "I", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "O", "O", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "S", "N", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "I", "#", "#", "#", "#", "#", "M", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "C", "#", "#", "E", "#", "#", "A", "#", "E", "#", "#"]];
@@ -633,7 +691,9 @@ let state = {
   matchSel: {},
   wsFound: {},
   wsCellsFound: [],
-  cwVals: []
+  cwVals: [],
+  topicKeys: {},
+  quizResults: {}
 };
 
 function toast(msg){
@@ -657,6 +717,11 @@ function updateHeader(){
   document.getElementById('progText').innerHTML = "<b>⭐</b> Avance: " + doneCount + " de 10";
 }
 
+function normalizeName(v){ return (v||"").trim().toUpperCase().replace(/\s+/g," "); }
+function isAllowedName(v){
+  if(!Array.isArray(ALLOWED_STUDENTS) || ALLOWED_STUDENTS.length===0) return normalizeName(v).length>=3;
+  return ALLOWED_STUDENTS.includes(normalizeName(v));
+}
 function gateOk(){ return !!(state.name && state.name.trim().length>=3); }
 
 function openTopic(id){
@@ -676,7 +741,12 @@ function openTopic(id){
 document.getElementById('saveName').addEventListener('click', ()=>{
   const v = document.getElementById('nameInput').value.trim();
   if(v.length<3){ toast("Escribe un nombre válido."); return; }
-  state.name = v.toUpperCase();
+  if(!isAllowedName(v)){
+    document.getElementById('gateMsg').innerHTML = "<b>⛔</b> Nombre no autorizado. Verifica tu nombre.";
+    toast("Nombre no autorizado.");
+    return;
+  }
+  state.name = normalizeName(v);
   state.done.name = true;
   if(state.score < 0.5) state.score = 0.5;
   document.getElementById('gateMsg').innerHTML = "<b>✅</b> Hola, " + state.name + ". Ya puedes abrir temas.";
@@ -694,6 +764,80 @@ function markDone(key){
     updateHeader(); save();
     toast("Actividad completada: " + key);
   }
+}
+
+
+function renderAllowedStudents(){
+  const el = document.getElementById('allowedList');
+  if(!el) return;
+  if(Array.isArray(ALLOWED_STUDENTS) && ALLOWED_STUDENTS.length>0){
+    el.innerHTML = '<li><b>Estudiantes autorizados:</b> ' + ALLOWED_STUDENTS.join(', ') + '</li>';
+  }else{
+    el.innerHTML = '<li><b>Acceso:</b> escribe tu nombre real para ingresar.</li>';
+  }
+}
+function makeTopicKey(topicId){
+  const stamp = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  const nameTag = (state.name||'EST').split(' ')[0].slice(0,4);
+  const rand = Math.random().toString(36).slice(2,6).toUpperCase();
+  return `${topicId.toUpperCase()}-${nameTag}-${stamp}-${rand}`;
+}
+function ensureTopicKey(topicId){
+  if(!state.topicKeys[topicId]) state.topicKeys[topicId] = makeTopicKey(topicId);
+  const el = document.getElementById('key' + topicId.toUpperCase());
+  if(el) el.textContent = `🔐 Clave del tema ${topicId.slice(1)}: ${state.topicKeys[topicId]}`;
+}
+function gradeTopicQuiz(topicId){
+  const cfg = TOPIC_QUIZ_CONFIG[topicId];
+  if(!cfg) return;
+  let ok = 0;
+  for(let i=0;i<cfg.questions.length;i++){
+    const q = cfg.questions[i];
+    const picked = document.querySelector(`input[name="${q}"]:checked`);
+    if(!picked){
+      toast('Responde todas las preguntas antes de calificar.');
+      return;
+    }
+    if(picked.value === cfg.answers[i]) ok++;
+  }
+  state.quizResults[topicId] = ok + '/' + cfg.questions.length;
+  const out = document.getElementById('quizRes' + topicId.toUpperCase());
+  if(out) out.innerHTML = `<b>✅ Resultado:</b> ${ok}/${cfg.questions.length}`;
+  if(ok === cfg.questions.length){
+    markDone(cfg.doneKey);
+    ensureTopicKey(topicId);
+    toast('Tema completado. Clave generada.');
+  }else{
+    toast('Aún no apruebas este tema. Intenta nuevamente.');
+  }
+  save();
+}
+function downloadReport(){
+  if(!state.name){ toast('Primero registra un nombre autorizado.'); return; }
+  const completed = Object.entries(state.done).filter(([,v])=>v).map(([k])=>k);
+  const lines = [
+    'INFORME DE CALIFICACION - UNIDAD 3',
+    `Estudiante: ${state.name}`,
+    `Puntaje acumulado: ${state.score.toFixed(1)}/10`,
+    `Fecha: ${new Date().toLocaleString()}`,
+    '',
+    'Temas evaluados:',
+    `Tema 2: ${state.quizResults.t2 || 'Pendiente'} | Clave: ${state.topicKeys.t2 || 'Pendiente'}`,
+    `Tema 3: ${state.quizResults.t3 || 'Pendiente'} | Clave: ${state.topicKeys.t3 || 'Pendiente'}`,
+    `Tema 4: ${state.quizResults.t4 || 'Pendiente'} | Clave: ${state.topicKeys.t4 || 'Pendiente'}`,
+    `Tema 5: ${state.quizResults.t5 || 'Pendiente'} | Clave: ${state.topicKeys.t5 || 'Pendiente'}`,
+    '',
+    'Actividades completadas:',
+    completed.join(', ') || 'Ninguna'
+  ];
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `informe_${state.name.replace(/\s+/g,'_')}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
 }
 
 /* Matching */
@@ -896,6 +1040,13 @@ function resetWordSearch(){
   toast("Sopa de letras reiniciada.");
 }
 
+
+document.getElementById('btnQuizT2').addEventListener('click', ()=>gradeTopicQuiz('t2'));
+document.getElementById('btnQuizT3').addEventListener('click', ()=>gradeTopicQuiz('t3'));
+document.getElementById('btnQuizT4').addEventListener('click', ()=>gradeTopicQuiz('t4'));
+document.getElementById('btnQuizT5').addEventListener('click', ()=>gradeTopicQuiz('t5'));
+document.getElementById('downloadReport').addEventListener('click', downloadReport);
+
 /* INIT */
 load();
 document.getElementById('nameInput').value = state.name ? state.name : "";
@@ -903,10 +1054,12 @@ if(state.name){
   document.getElementById('gateMsg').innerHTML = "<b>✅</b> Hola, " + state.name + ". Puedes continuar donde te quedaste.";
 }
 updateHeader();
+renderAllowedStudents();
 renderMatching();
 renderClues();
 renderCrossword();
 renderWordSearch();
+["t2","t3","t4","t5"].forEach(t=>{ if(state.topicKeys[t]) ensureTopicKey(t); });
 
 </script>
 </body>
