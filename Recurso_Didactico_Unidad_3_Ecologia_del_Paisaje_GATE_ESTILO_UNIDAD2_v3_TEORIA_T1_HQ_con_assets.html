@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ecología Aplicada — Unidad 3: Ecología del paisaje</title>
+<style>
+/* (CSS omitted here in python for brevity; kept in file) */
+
+:root{
+  --bg:#04110c;
+  --bg2:#061a12;
+  --panel: rgba(14,35,26,.82);
+  --panel2: rgba(10,26,19,.74);
+  --stroke: rgba(255,255,255,.08);
+  --stroke2: rgba(255,255,255,.12);
+  --text:#eafff4;
+  --muted: rgba(215,255,235,.78);
+  --green:#2ee59d;
+  --green2:#1fcf86;
+  --gold:#f1c40f;
+  --bad:#ff8a8a;
+  --ok:#7CFFB2;
+  --shadow: 0 18px 40px rgba(0,0,0,.55);
+  --radius: 22px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 700px at 20% 0%, rgba(46,229,157,.20), transparent 55%),
+    radial-gradient(1000px 700px at 90% 20%, rgba(241,196,15,.12), transparent 55%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+  min-height:100vh;
+}
+.header{
+  padding:14px 18px 10px;
+  display:flex; gap:12px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap;
+}
+.hTitle h1{margin:0;font-size:20px}
+.hTitle .sub{margin-top:4px;color:var(--muted);font-size:13px}
+.userPill{
+  display:flex; align-items:center; gap:10px;
+  background: rgba(0,0,0,.28);
+  border:1px solid var(--stroke2);
+  border-radius:999px;
+  padding:10px 12px;
+  box-shadow: var(--shadow);
+}
+.userPill .name{font-weight:800; font-size:13px; white-space:nowrap; max-width: 45vw; overflow:hidden; text-overflow:ellipsis;}
+.userPill .score{font-family:var(--mono); font-size:12px; color: var(--muted);}
+.wrap{
+  display:grid;
+  grid-template-columns: 420px 1fr;
+  gap:16px;
+  padding:0 18px 18px;
+}
+@media (max-width: 1100px){
+  .wrap{grid-template-columns: 1fr}
+}
+.card{
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.left{padding:16px}
+.right{padding:16px}
+.sectionTitle{font-weight:900;font-size:15px;margin:0 0 10px}
+.note{color:var(--muted);font-size:13px;line-height:1.45;margin:10px 0}
+.inputRow{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+input[type="text"]{
+  flex:1;
+  min-width:220px;
+  padding:14px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--stroke2);
+  background: rgba(0,0,0,.20);
+  color: var(--text);
+  outline:none;
+  font-size:14px;
+}
+.btn{
+  border: 1px solid var(--stroke2);
+  background: rgba(0,0,0,.20);
+  color: var(--text);
+  padding:12px 14px;
+  border-radius: 16px;
+  cursor:pointer;
+  font-weight:800;
+  transition: transform .08s ease, background .2s ease, border .2s ease;
+}
+.btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.18);}
+.btn.primary{background: rgba(46,229,157,.14); border-color: rgba(46,229,157,.35);}
+.btn.primary:hover{background: rgba(46,229,157,.18); border-color: rgba(46,229,157,.55);}
+.btn.ghost{background: rgba(255,255,255,.02);}
+.mapWrap{padding:14px}
+.mapCard{border-radius: 20px; overflow:hidden; border:1px solid var(--stroke2); background: rgba(0,0,0,.18);}
+.mapHint{margin:10px 0 0;color:var(--muted);font-size:12px}
+.mapHot{fill: rgba(46,229,157,0.00); stroke: rgba(46,229,157,0.00); cursor:pointer;}
+.mapHot:hover{fill: rgba(46,229,157,.16); stroke: rgba(46,229,157,.45); stroke-width:6;}
+.topic{display:none}
+.topic.show{display:block}
+.topicHead{
+  display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.topicHead h2{margin:0;font-size:18px}
+.pill{
+  padding:8px 10px; border-radius:999px;
+  border:1px solid var(--stroke2);
+  background: rgba(0,0,0,.20);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size:12px;
+}
+.block{
+  border:1px solid var(--stroke);
+  background: rgba(0,0,0,.18);
+  border-radius: 20px;
+  padding:14px;
+  margin-top:12px;
+}
+.block h3{margin:0 0 6px;font-size:16px}
+.block .desc{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
+.actionRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+.hintBar{
+  margin-top:12px;
+  border:1px solid var(--stroke);
+  background: rgba(0,0,0,.18);
+  border-radius: 18px;
+  padding:12px 14px;
+  color: var(--muted);
+  font-size:13px;
+}
+.hintBar b{color: var(--gold)}
+select{
+  width:100%;
+  padding:14px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--stroke2);
+  background: rgba(0,0,0,.20);
+  color: var(--text);
+  outline:none;
+  font-size:14px;
+}
+.matchRow{
+  display:grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap:14px;
+  padding:14px;
+  border-radius: 18px;
+  border:1px solid var(--stroke);
+  background: rgba(255,255,255,.02);
+  margin:12px 0;
+}
+@media (max-width: 950px){
+  .matchRow{grid-template-columns:1fr}
+}
+.matchRow .l{font-weight:900;font-size:14px}
+.matchRow .s{color:var(--muted); font-size:13px; margin-top:4px}
+.matchRow.good{border-color: rgba(124,255,178,.50);}
+.matchRow.bad{border-color: rgba(255,138,138,.55);}
+.activityTitle{font-weight:900;font-size:16px;margin:0 0 8px}
+.activitySub{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.4}
+.grid2{display:grid; grid-template-columns: 1.25fr .75fr; gap:14px; align-items:start}
+@media (max-width: 1050px){ .grid2{grid-template-columns:1fr} }
+/* Word search */
+.wsGrid{display:grid; gap:6px; border-radius: 18px; padding:12px; background: rgba(0,0,0,.18); border:1px solid var(--stroke);}
+.wsCell{
+  height:36px; border-radius: 12px;
+  border:1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.20);
+  display:grid; place-items:center;
+  font-family: var(--mono);
+  font-weight:900;
+  cursor:pointer;
+  user-select:none;
+}
+.wsCell.sel{border-color: rgba(46,229,157,.55); background: rgba(46,229,157,.12);}
+.wsCell.found{border-color: rgba(124,255,178,.55); background: rgba(124,255,178,.10);}
+.wsWords{display:flex; flex-wrap:wrap; gap:8px}
+.wsWord{padding:8px 10px;border-radius:999px;border:1px solid var(--stroke); background: rgba(0,0,0,.18); color: var(--muted); font-family: var(--mono); font-size:12px}
+.wsWord.done{border-color: rgba(124,255,178,.50); color: var(--text);}
+.selLine{font-family: var(--mono); color: var(--muted); font-size:12px; padding:10px 12px; border-radius: 16px; border:1px solid var(--stroke); background: rgba(0,0,0,.18);}
+/* Crossword */
+.cwShell{display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; align-items:start}
+@media (max-width: 1050px){ .cwShell{grid-template-columns:1fr} }
+.cwGrid{
+  display:grid;
+  gap:6px;
+  padding:14px;
+  border-radius: 20px;
+  background: rgba(0,0,0,.18);
+  border:1px solid var(--stroke);
+}
+.cwCell{
+  position:relative;
+  height:34px;
+  border-radius: 12px;
+  border:1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.20);
+}
+.cwCell.block{background: rgba(0,0,0,.55); border-color: rgba(255,255,255,.04);}
+.cwCell input{
+  width:100%; height:100%;
+  border:none; outline:none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight:900;
+  text-align:center;
+  text-transform: uppercase;
+}
+.cwNum{
+  position:absolute;
+  top:3px; left:6px;
+  width:18px; height:18px;
+  border-radius: 999px;
+  display:grid; place-items:center;
+  font-size:10px;
+  color: rgba(215,255,235,.88);
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(0,0,0,.35);
+  font-family: var(--mono);
+}
+.cwCell.ok{border-color: rgba(124,255,178,.55); background: rgba(124,255,178,.10);}
+.cwCell.bad{border-color: rgba(255,138,138,.55); background: rgba(255,138,138,.08);}
+.cluePanel{
+  padding:14px;
+  border-radius: 20px;
+  border:1px solid var(--stroke);
+  background: rgba(0,0,0,.18);
+}
+.cluePanel h4{margin:0 0 10px; font-size:14px}
+.cluePanel ul{margin:0; padding-left:18px; color: var(--muted); font-size:13px; line-height:1.5}
+.toast{position:fixed; right:14px; bottom:14px; opacity:0; transform:translateY(10px); transition:.2s;
+  background: rgba(0,0,0,.38); border:1px solid var(--stroke2); border-radius: 16px; padding:10px 12px; color: var(--text); font-size:13px; box-shadow: var(--shadow); z-index:100;
+}
+.toast.show{opacity:1; transform:translateY(0);}
+
+</style>
+<style>
+
+  /* =========================================================
+     ESTILO "UNIDAD 2" — AJUSTES FINOS (SOPA / CRUCIGRAMA / RELACIONAR)
+     ========================================================= */
+  .panel{border-radius:18px;padding:14px}
+  .miniTitle{font-size:15px}
+  .note, .small{font-size:13px}
+
+  /* Botones más "Unidad 2" */
+  button, .btn{
+    border-radius:14px;
+    padding:12px 14px;
+    font-weight:800;
+    letter-spacing:.2px;
+  }
+  .btnPrimary{
+    background: rgba(102,227,196,.14);
+    border-color: rgba(102,227,196,.40);
+  }
+  .btnPrimary:hover{
+    background: rgba(102,227,196,.18);
+    border-color: rgba(102,227,196,.55);
+  }
+
+  /* Barra de pista tipo "hint" */
+  .hintBar, #matchNote1, #cwNote, #fillHint1{
+    margin-top:12px;
+    padding:12px 14px;
+    border-radius:16px;
+    background: rgba(0,0,0,.22);
+    border:1px solid rgba(255,255,255,.10);
+    color: rgba(234,240,255,.88);
+  }
+  .hintBar b{color: var(--warn);}
+
+  /* -----------------------------
+     RELACIONAR (dropdowns)
+     ----------------------------- */
+  table{border-spacing:0 14px}
+  td{
+    border-radius:18px;
+    padding:14px 14px;
+    background: rgba(0,0,0,.20);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  th{font-size:12px}
+  select{
+    border-radius:16px;
+    padding:14px 14px;
+    border:1px solid rgba(255,255,255,.12);
+    background: rgba(0,0,0,.26);
+    font-size:14px;
+    font-weight:700;
+  }
+
+  /* -----------------------------
+     SOPA DE LETRAS (grid grande)
+     ----------------------------- */
+  .wsWrap{gap:14px}
+  .wsGrid{gap:8px; max-width: 920px}
+  .wsCell{
+    border-radius:16px;
+    background: rgba(0,0,0,.30);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+    font-size:14px;
+    font-weight:900;
+    min-height: 36px;
+  }
+  .wsCell:hover{background: rgba(255,255,255,.05)}
+  .wsCell.sel{
+    border-color: rgba(122,166,255,.70);
+    background: rgba(122,166,255,.12);
+  }
+  .wsCell.found{
+    border-color: rgba(124,255,178,.60);
+    background: rgba(124,255,178,.10);
+  }
+  .wsSelLine{
+    border-radius:16px;
+    padding:12px 14px;
+    background: rgba(0,0,0,.22);
+    border:1px solid rgba(255,255,255,.10);
+  }
+  .wsWord{
+    border-radius:999px;
+    padding:8px 12px;
+    font-weight:800;
+    background: rgba(0,0,0,.18);
+  }
+  .wsWord.done{
+    background: rgba(124,255,178,.10);
+    border-color: rgba(124,255,178,.55);
+  }
+
+  /* -----------------------------
+     CRUCIGRAMA (grid + pistas a la derecha)
+     ----------------------------- */
+  .cwWrap{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:16px;
+    align-items:start;
+  }
+  @media (max-width: 980px){
+    .cwWrap{grid-template-columns:1fr}
+  }
+  .cwGrid{
+    max-width: none;
+    width:100%;
+  }
+  .cwCell{
+    border-radius:16px;
+    background: rgba(0,0,0,.30);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+  .cwCell.block{
+    background: rgba(0,0,0,.55);
+    border-color: rgba(255,255,255,.05);
+  }
+  .cwCell input{
+    font-size:16px;
+    font-weight:900;
+    letter-spacing:.6px;
+  }
+  .cwNum{
+    top:6px; left:8px;
+    font-size:11px;
+    opacity:.9;
+  }
+  .clues{display:block}
+  .clueBox{
+    border-radius:18px;
+    background: rgba(0,0,0,.22);
+    border:1px solid rgba(255,255,255,.10);
+    padding:14px 14px;
+  }
+  .clueBox h4{
+    display:flex; gap:10px; align-items:center;
+    margin:0 0 10px;
+    font-size:14px;
+  }
+  .clueBox h4::before{
+    content:"📌";
+    font-size:14px;
+  }
+  .clueBox ul{font-size:13px}
+
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="hTitle">
+      <h1>Ecología Aplicada · Unidad 3</h1>
+      <div class="sub">Ecología del paisaje — Mapa clickeable + actividades estilo Unidad 2</div>
+    </div>
+    <div class="userPill">
+      <div class="name" id="uiName">👤 SIN NOMBRE</div>
+      <div class="score" id="uiScore">⭐ 0.0/10</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="card left">
+      <div class="sectionTitle">Inicio del recurso</div>
+      <div class="note">Ingresa tu nombre. Luego haz clic en un tema del mapa para abrir el contenido.</div>
+      <div class="inputRow">
+        <input id="nameInput" type="text" placeholder="Escribe tu nombre y apellido..." />
+        <button class="btn primary" id="saveName">Guardar</button>
+        <button class="btn ghost" id="resetAll">Reiniciar</button>
+      </div>
+      <div class="hintBar" id="gateMsg"><b>📌</b> Debes guardar un nombre para abrir temas.</div>
+
+      <div class="block" style="margin-top:14px">
+        <div class="activityTitle">Navegación</div>
+        <div class="activitySub">Clic en el mapa → abre Tema 1–5. (Requiere nombre guardado)</div>
+        <div class="actionRow">
+          <button class="btn" onclick="openTopic('t1')">Abrir Tema 1</button>
+          <button class="btn" onclick="openTopic('t2')">Abrir Tema 2</button>
+          <button class="btn" onclick="openTopic('t3')">Abrir Tema 3</button>
+          <button class="btn" onclick="openTopic('t4')">Abrir Tema 4</button>
+          <button class="btn" onclick="openTopic('t5')">Abrir Tema 5</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="activityTitle">Progreso</div>
+        <div class="activitySub">El puntaje sube cuando completas actividades.</div>
+        <div class="hintBar" id="progText"><b>⭐</b> Avance: 0 de 10</div>
+      </div>
+    </section>
+
+    <section class="card right">
+      <div class="sectionTitle">Mapa (imagen de fondo)</div>
+      <div class="note">Selecciona el tema que vas a trabajar. Cada tema tiene teoría y actividades.</div>
+      <div class="mapWrap">
+        <div class="mapCard">
+          <svg viewBox="0 0 2048 1365" width="100%" height="auto" preserveAspectRatio="xMidYMid meet" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <image href="assets/mapa_unidad3.png" xlink:href="assets/mapa_unidad3.png" x="0" y="0" width="2048" height="1365"/>
+            <rect class="mapHot" x="80"  y="410" width="330" height="480" onclick="openTopic('t1')"/>
+            <rect class="mapHot" x="420" y="410" width="290" height="480" onclick="openTopic('t2')"/>
+            <rect class="mapHot" x="725" y="410" width="290" height="480" onclick="openTopic('t3')"/>
+            <rect class="mapHot" x="1035" y="410" width="290" height="480" onclick="openTopic('t4')"/>
+            <rect class="mapHot" x="1345" y="410" width="285" height="480" onclick="openTopic('t4')"/>
+            <rect class="mapHot" x="1635" y="410" width="370" height="480" onclick="openTopic('t5')"/>
+          </svg>
+        </div>
+        <div class="mapHint">Tip: clic en cualquier tarjeta del mapa para abrir el tema. Clic en “Reiniciar” borra todo.</div>
+      </div>
+
+      <div id="t1" class="topic">
+        <div class="topicHead">
+          <h2>Tema 1 — Concepto de paisaje</h2>
+          <div class="pill">REQUERIDO: nombre guardado</div>
+        </div>
+        
+        <div class="block">
+          <h3>Teoría ampliada — Concepto de paisaje</h3>
+          <p class="desc">
+            En <b>ecología del paisaje</b>, un <b>paisaje</b> no es solo “lo que se ve”, sino una <b>unidad de análisis</b> donde la
+            <b>disposición espacial</b> de los ecosistemas y usos del suelo (bosque, pasto, cultivo, agua, urbano) influye en los
+            <b>procesos ecológicos</b> (movimiento de organismos, flujo de energía y materia, disturbios, regeneración, dispersión).
+            Se estudia como un <b>mosaico</b> que cambia en el tiempo y que puede analizarse en distintas escalas.
+          </p>
+
+          <div class="hintBar"><b>Idea clave:</b> dos paisajes con la misma <b>composición</b> (mismo % de bosque) pueden funcionar distinto si su <b>configuración</b> (fragmentación, forma, cercanía y conectividad de parches) cambia.</div>
+
+          <h4 style="margin:14px 0 8px">1) Mosaico del paisaje: composición y configuración</h4>
+          <ul class="desc" style="margin-top:0">
+            <li><b>Composición</b>: “qué hay” en el paisaje (tipos de cobertura y sus proporciones). Ej.: 40% bosque, 50% pasto, 10% urbano.</li>
+            <li><b>Configuración</b>: “cómo está ordenado” (tamaño y forma de parches, distancia entre ellos, presencia de corredores, complejidad de bordes).</li>
+            <li><b>Heterogeneidad</b>: grado de variedad del mosaico; puede aumentar por diversidad de coberturas o por mezcla más fina de parches.</li>
+          </ul>
+
+          <h4 style="margin:14px 0 8px">2) Componentes: parche, matriz, corredor y borde</h4>
+          <p class="desc" style="margin-top:0">
+            Para describir un paisaje, se usa el modelo <b>parche–matriz–corredor</b>. Estos elementos no son “buenos” o “malos” por sí mismos:
+            su efecto depende de la especie, del proceso que analices y de la escala.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 0">
+            <div class="pill"><b>PARCHE</b> — unidad relativamente homogénea (fragmento de bosque, humedal, cultivo).</div>
+            <div class="pill"><b>MATRIZ</b> — cobertura dominante que “rodea” a los parches y define la permeabilidad del paisaje.</div>
+            <div class="pill"><b>CORREDOR</b> — franja lineal que facilita o dirige el movimiento (ribera, seto vivo, franja forestal).</div>
+            <div class="pill"><b>BORDE</b> — zona de transición parche–matriz; puede generar “efecto borde” (microclima, depredación, invasoras).</div>
+          </div>
+
+          <h4 style="margin:14px 0 8px">3) Procesos que conectan el paisaje</h4>
+          <ul class="desc" style="margin-top:0">
+            <li><b>Flujos biológicos</b>: dispersión de semillas, migración, recolonización, movimiento de polinizadores y fauna.</li>
+            <li><b>Flujos físicos</b>: agua (escorrentía/infiltración), sedimentos, nutrientes, contaminación, propagación del fuego.</li>
+            <li><b>Disturbios</b>: incendios, inundaciones, tala, plagas. Su tamaño, frecuencia e intensidad generan patrones del mosaico.</li>
+          </ul>
+
+          <h4 style="margin:14px 0 8px">4) Conectividad y fragmentación</h4>
+          <p class="desc" style="margin-top:0">
+            La <b>fragmentación</b> ocurre cuando un hábitat continuo se divide en parches más pequeños y aislados. Sus efectos incluyen
+            menos área interior (más borde), aislamiento y cambios en la dinámica poblacional. La <b>conectividad</b> describe qué tan
+            fácil es moverse entre parches:
+          </p>
+          <ul class="desc" style="margin-top:0">
+            <li><b>Conectividad estructural</b>: se basa en la geometría del mosaico (distancias, corredores, continuidad).</li>
+            <li><b>Conectividad funcional</b>: depende del organismo (capacidad de movimiento, tolerancia a la matriz, comportamiento).</li>
+            <li><b>Permeabilidad de la matriz</b>: una matriz “amigable” (agroforestería) permite movimientos que una matriz “hostil” (urbano/monocultivo intensivo) restringe.</li>
+          </ul>
+
+          <h4 style="margin:14px 0 8px">5) Escala y jerarquía (por qué importa)</h4>
+          <p class="desc" style="margin-top:0">
+            Los patrones cambian según la escala. En ecología del paisaje se distingue el <b>grano</b> (tamaño del píxel/unidad mínima) y la
+            <b>extensión</b> (área total de estudio). Un paisaje puede verse “fragmentado” a una escala y “continuo” a otra.
+            Por eso, siempre reporta: <b>fuente</b> (imagen satelital/carta), <b>resolución</b> y <b>área analizada</b>.
+          </p>
+
+          <div class="hintBar"><b>Checklist rápido para describir un paisaje:</b> (i) coberturas y porcentajes (composición), (ii) tamaño/forma de parches, (iii) bordes, (iv) corredores y barreras, (v) conectividad, (vi) disturbios y cambios recientes, (vii) escala usada.</div>
+        </div>
+</div>
+
+        <div class="block" id="act_match">
+          <div class="activityTitle">3) Relacionar (concepto → definición)</div>
+          <div class="activitySub">Selecciona la definición correcta para cada concepto.</div>
+          <div id="matchArea"></div>
+          <div class="actionRow">
+            <button class="btn primary" onclick="checkMatching()">Revisar</button>
+            <button class="btn" onclick="resetMatching()">Reintentar</button>
+          </div>
+          <div class="hintBar" id="matchHint"><b>💡 Pista:</b> composición = qué hay; configuración = cómo está ordenado.</div>
+        </div>
+
+        <div class="block" id="act_cw">
+          <div class="activityTitle">4) Crucigrama (términos clave)</div>
+          <div class="activitySub">Completa el crucigrama. Respuestas sin tildes. Se convierte a MAYÚSCULAS.</div>
+          <div class="cwShell">
+            <div>
+              <div class="cwGrid" id="cwGrid"></div>
+              <div class="actionRow">
+                <button class="btn primary" onclick="checkCrossword()">Revisar</button>
+                <button class="btn" onclick="resetCrossword()">Reintentar</button>
+              </div>
+            </div>
+            <div class="cluePanel">
+              <h4>📌 Pistas</h4>
+              <div class="activitySub" style="margin:0 0 8px">Horizontales</div>
+              <ul id="cluesA"></ul>
+              <div class="activitySub" style="margin:12px 0 8px">Verticales</div>
+              <ul id="cluesD"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="block" id="act_ws">
+          <div class="activityTitle">5) Sopa de letras (palabras largas)</div>
+          <div class="activitySub">Clic en letra de inicio y luego en letra final (línea recta). Si coincide, se marca.</div>
+          <div class="grid2">
+            <div>
+              <div class="selLine" id="wsLine">Selección: —</div>
+              <div class="wsGrid" id="wsGrid"></div>
+              <div class="actionRow">
+                <button class="btn primary" onclick="resetWordSearch()">Reintentar</button>
+                <button class="btn" onclick="markDone('ws_done')">Marcar completado</button>
+              </div>
+            </div>
+            <div class="cluePanel">
+              <h4>📌 Palabras</h4>
+              <div class="wsWords" id="wsList"></div>
+              <div class="hintBar" style="margin-top:12px"><b>💡</b> Busca: HETEROGENEIDAD, FRAGMENTACION, CONECTIVIDAD...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actionRow">
+          <button class="btn" onclick="openTopic('t2')">Siguiente: Tema 2</button>
+        </div>
+      </div>
+
+      <div id="t2" class="topic">
+        <div class="topicHead"><h2>Tema 2 — Elementos del paisaje</h2><div class="pill">TEORÍA</div></div>
+        <div class="block"><h3>Resumen</h3><p class="desc">Modelo parche–matriz–corredor; bordes y disturbios; conectividad estructural y funcional; permeabilidad de la matriz.</p></div>
+        <div class="actionRow">
+          <button class="btn" onclick="openTopic('t1')">Volver Tema 1</button>
+          <button class="btn" onclick="openTopic('t3')">Siguiente: Tema 3</button>
+        </div>
+      </div>
+
+      <div id="t3" class="topic">
+        <div class="topicHead"><h2>Tema 3 — Escala</h2><div class="pill">TEORÍA</div></div>
+        <div class="block"><h3>Resumen</h3><p class="desc">Grano y extensión; el cambio de escala modifica patrones observables; siempre reportar escala y fuente/cartografía.</p></div>
+        <div class="actionRow">
+          <button class="btn" onclick="openTopic('t2')">Volver Tema 2</button>
+          <button class="btn" onclick="openTopic('t4')">Siguiente: Tema 4</button>
+        </div>
+      </div>
+
+      <div id="t4" class="topic">
+        <div class="topicHead"><h2>Tema 4 — Atributos del paisaje</h2><div class="pill">TEORÍA</div></div>
+        <div class="block"><h3>Resumen</h3><p class="desc">Composición, configuración, heterogeneidad, fragmentación, conectividad; dinámica temporal del uso/cobertura.</p></div>
+        <div class="actionRow">
+          <button class="btn" onclick="openTopic('t3')">Volver Tema 3</button>
+          <button class="btn" onclick="openTopic('t5')">Siguiente: Tema 5</button>
+        </div>
+      </div>
+
+      <div id="t5" class="topic">
+        <div class="topicHead"><h2>Tema 5 — Teoría de biogeografía de islas</h2><div class="pill">TEORÍA</div></div>
+        <div class="block"><h3>Resumen</h3><p class="desc">Equilibrio inmigración–extinción; relación área–especies (S=c·A^z); aislamiento y tamaño influyen en riqueza y persistencia.</p></div>
+        <div class="actionRow"><button class="btn" onclick="openTopic('t4')">Volver Tema 4</button></div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+
+const STORE_KEY = "eco_u3_ui2style_v4";
+const WS_GRID = [["Z", "P", "A", "C", "O", "N", "E", "C", "T", "I", "V", "I", "D", "A", "D", "S", "L", "Z"], ["A", "N", "E", "W", "N", "K", "U", "T", "B", "Q", "K", "F", "O", "P", "Y", "Z", "U", "D"], ["R", "P", "R", "M", "D", "H", "Z", "J", "K", "H", "M", "O", "S", "A", "I", "C", "O", "B"], ["U", "C", "G", "C", "E", "B", "I", "V", "D", "E", "X", "W", "J", "B", "J", "W", "Z", "N"], ["N", "O", "E", "O", "O", "O", "R", "A", "I", "T", "T", "A", "U", "P", "F", "A", "R", "Z"], ["M", "N", "N", "M", "Z", "F", "T", "I", "S", "E", "A", "Z", "P", "N", "J", "M", "Z", "R"], ["Y", "F", "O", "P", "L", "V", "A", "P", "T", "R", "H", "I", "Z", "Y", "K", "N", "C", "W"], ["Y", "I", "I", "O", "B", "A", "M", "V", "U", "O", "R", "K", "T", "B", "G", "W", "C", "Z"], ["C", "G", "C", "S", "R", "K", "O", "X", "R", "G", "O", "K", "B", "A", "X", "W", "Z", "G"], ["C", "U", "A", "I", "N", "P", "Q", "D", "B", "E", "S", "E", "U", "R", "B", "E", "D", "I"], ["W", "R", "T", "C", "R", "V", "N", "C", "I", "N", "F", "C", "V", "V", "S", "T", "M", "L"], ["R", "A", "N", "I", "F", "M", "P", "K", "O", "E", "K", "J", "D", "C", "H", "W", "A", "Q"], ["C", "C", "E", "O", "X", "H", "S", "V", "F", "I", "O", "R", "A", "J", "Y", "I", "P", "V"], ["U", "I", "M", "N", "H", "I", "M", "J", "A", "D", "M", "L", "G", "X", "W", "Z", "I", "B"], ["A", "O", "G", "K", "I", "U", "N", "G", "H", "A", "A", "R", "Y", "G", "B", "D", "E", "O"], ["A", "N", "A", "R", "I", "S", "E", "H", "Z", "D", "X", "Y", "D", "A", "K", "W", "T", "R"], ["X", "H", "R", "J", "M", "Z", "B", "U", "C", "O", "R", "R", "E", "D", "O", "R", "N", "D"], ["L", "J", "F", "M", "J", "P", "A", "R", "C", "H", "E", "Y", "O", "Y", "B", "L", "M", "E"]];
+const WS_WORDS = ["HETEROGENEIDAD", "FRAGMENTACION", "CONECTIVIDAD", "CONFIGURACION", "COMPOSICION", "CORREDOR", "MATRIZ", "PARCHE", "BORDE", "MOSAICO", "ESCALA", "DISTURBIO"];
+const CW_GRID = [["#", "#", "#", "#", "#", "#", "#", "#", "I", "#", "#", "C", "#", "#", "T", "#", "S", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "O", "#", "#", "O", "#", "#", "R", "#", "C", "#", "#"], ["#", "B", "#", "#", "#", "#", "C", "O", "N", "E", "C", "T", "I", "V", "I", "D", "A", "D", "#"], ["M", "O", "S", "A", "I", "C", "O", "#", "#", "#", "#", "O", "#", "#", "Z", "#", "L", "#", "#"], ["#", "R", "#", "#", "#", "#", "N", "#", "#", "F", "#", "N", "#", "#", "#", "#", "A", "#", "#"], ["#", "D", "#", "C", "#", "#", "F", "#", "#", "R", "#", "O", "#", "#", "#", "#", "#", "#", "#"], ["#", "E", "#", "O", "#", "#", "I", "#", "#", "A", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "R", "#", "#", "G", "#", "#", "G", "#", "#", "P", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "R", "#", "#", "U", "#", "#", "M", "#", "#", "A", "#", "P", "#", "#", "#", "#"], ["#", "#", "H", "E", "T", "E", "R", "O", "G", "E", "N", "E", "I", "D", "A", "D", "#", "#", "#"], ["#", "#", "#", "D", "#", "#", "A", "#", "#", "N", "#", "#", "S", "#", "R", "#", "#", "#", "#"], ["#", "#", "#", "O", "#", "#", "C", "#", "C", "T", "#", "#", "A", "#", "C", "#", "#", "#", "#"], ["#", "#", "#", "R", "#", "#", "I", "#", "O", "A", "#", "#", "J", "#", "H", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "O", "#", "M", "C", "#", "#", "E", "#", "E", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "N", "#", "P", "I", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "O", "O", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "S", "N", "#", "#", "#", "#", "#", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "I", "#", "#", "#", "#", "#", "M", "#", "#", "#", "#"], ["#", "#", "#", "#", "#", "#", "#", "#", "C", "#", "#", "E", "#", "#", "A", "#", "E", "#", "#"]];
+const CW_NUMS = [[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 4, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 5, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0], [0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
+const CLUES_A = [{"num": 6, "clue": "Grado en que el paisaje permite movimiento/flujo entre parches.", "answer": "CONECTIVIDAD"}, {"num": 7, "clue": "Conjunto de parches y matriz que forman el patrón espacial.", "answer": "MOSAICO"}, {"num": 12, "clue": "Variabilidad espacial: diversidad de coberturas y tamaños de parches.", "answer": "HETEROGENEIDAD"}, {"num": 13, "clue": "Término clave de ecología del paisaje.", "answer": "CT"}, {"num": 14, "clue": "Término clave de ecología del paisaje.", "answer": "OA"}, {"num": 15, "clue": "Término clave de ecología del paisaje.", "answer": "MC"}, {"num": 16, "clue": "Término clave de ecología del paisaje.", "answer": "PI"}, {"num": 17, "clue": "Término clave de ecología del paisaje.", "answer": "OO"}, {"num": 18, "clue": "Término clave de ecología del paisaje.", "answer": "SN"}];
+const CLUES_D = [{"num": 1, "clue": "Término clave de ecología del paisaje.", "answer": "ION"}, {"num": 2, "clue": "Término clave de ecología del paisaje.", "answer": "COTONO"}, {"num": 3, "clue": "Término clave de ecología del paisaje.", "answer": "TRIZ"}, {"num": 4, "clue": "Término clave de ecología del paisaje.", "answer": "SCALA"}, {"num": 5, "clue": "Zona de transición entre coberturas con cambios ambientales.", "answer": "BORDE"}, {"num": 6, "clue": "Cómo se ordenan los elementos: forma, distancia, fragmentación.", "answer": "CONFIGURACION"}, {"num": 8, "clue": "División del hábitat en parches más pequeños y aislados.", "answer": "FRAGMENTACION"}, {"num": 9, "clue": "Elemento lineal que facilita conectividad entre parches.", "answer": "CORREDOR"}, {"num": 10, "clue": "Área amplia organizada como mosaico de coberturas y procesos.", "answer": "PAISAJE"}, {"num": 11, "clue": "Unidad relativamente homogénea del paisaje (bosque, humedal, cultivo).", "answer": "PARCHE"}, {"num": 13, "clue": "Término clave de ecología del paisaje.", "answer": "COMPOSIC"}, {"num": 19, "clue": "Término clave de ecología del paisaje.", "answer": "MA"}];
+const MATCH_ROWS = [["Matriz", "Cobertura dominante que rodea a los parches y condiciona flujos"], ["Parche", "Unidad relativamente homogénea (bosque, cultivo, humedal)"], ["Corredor", "Elemento lineal que conecta parches y facilita movimiento"], ["Borde", "Transición entre coberturas con cambios microclimáticos"], ["Composición", "Porcentaje/proporción de coberturas en el paisaje"], ["Configuración", "Arreglo espacial: fragmentación, forma y conectividad"]];
+const MATCH_OPTIONS = ["Cobertura dominante que rodea a los parches y condiciona flujos", "Unidad relativamente homogénea (bosque, cultivo, humedal)", "Elemento lineal que conecta parches y facilita movimiento", "Transición entre coberturas con cambios microclimáticos", "Porcentaje/proporción de coberturas en el paisaje", "Arreglo espacial: fragmentación, forma y conectividad", "Cantidad total de energía capturada por productores en un año", "Relación entre nutrientes N:P en un cuerpo de agua", "Proceso por el cual una especie desaparece por azar genético"];
+
+let state = {
+  name: "",
+  done: {},
+  score: 0,
+  matchSel: {},
+  wsFound: {},
+  wsCellsFound: [],
+  cwVals: []
+};
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__t);
+  window.__t=setTimeout(()=>el.classList.remove('show'), 2200);
+}
+function load(){
+  const raw=localStorage.getItem(STORE_KEY);
+  if(!raw) return;
+  try{ state = Object.assign(state, JSON.parse(raw)); }catch(e){}
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function updateHeader(){
+  document.getElementById('uiName').textContent = state.name ? ("👤 " + state.name) : "👤 SIN NOMBRE";
+  document.getElementById('uiScore').textContent = "⭐ " + (state.score.toFixed(1)) + "/10";
+  const doneCount = Object.values(state.done).filter(Boolean).length;
+  document.getElementById('progText').innerHTML = "<b>⭐</b> Avance: " + doneCount + " de 10";
+}
+
+function gateOk(){ return !!(state.name && state.name.trim().length>=3); }
+
+function openTopic(id){
+  if(!gateOk()){
+    document.getElementById('gateMsg').innerHTML = "<b>📌</b> Debes guardar un nombre para abrir temas.";
+    toast("Primero guarda tu nombre.");
+    document.getElementById('nameInput').focus();
+    return;
+  }
+  document.querySelectorAll('.topic').forEach(t=>t.classList.remove('show'));
+  const el=document.getElementById(id);
+  if(el){ el.classList.add('show'); el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  toast("Abierto: " + id.toUpperCase());
+  save();
+}
+
+document.getElementById('saveName').addEventListener('click', ()=>{
+  const v = document.getElementById('nameInput').value.trim();
+  if(v.length<3){ toast("Escribe un nombre válido."); return; }
+  state.name = v.toUpperCase();
+  state.done.name = true;
+  if(state.score < 0.5) state.score = 0.5;
+  document.getElementById('gateMsg').innerHTML = "<b>✅</b> Hola, " + state.name + ". Ya puedes abrir temas.";
+  updateHeader(); save(); toast("Nombre guardado.");
+});
+document.getElementById('resetAll').addEventListener('click', ()=>{
+  localStorage.removeItem(STORE_KEY);
+  location.reload();
+});
+
+function markDone(key){
+  if(!state.done[key]){
+    state.done[key]=true;
+    state.score = Math.min(10, state.score + 1);
+    updateHeader(); save();
+    toast("Actividad completada: " + key);
+  }
+}
+
+/* Matching */
+function renderMatching(){
+  const area=document.getElementById('matchArea');
+  area.innerHTML="";
+  MATCH_ROWS.forEach(([concept, def])=>{
+    const row=document.createElement('div');
+    row.className="matchRow";
+    row.dataset.concept = concept;
+    const left=document.createElement('div');
+    left.innerHTML = `<div class="l">${concept}</div><div class="s">Elige la definición correcta.</div>`;
+    const right=document.createElement('div');
+    const sel=document.createElement('select');
+    sel.innerHTML = `<option value="">Selecciona...</option>` + MATCH_OPTIONS.map(o=>`<option value="${o}">${o}</option>`).join("");
+    sel.value = state.matchSel[concept] || "";
+    sel.addEventListener('change', ()=>{ state.matchSel[concept]=sel.value; save(); });
+    right.appendChild(sel);
+    row.appendChild(left); row.appendChild(right);
+    area.appendChild(row);
+  });
+}
+function checkMatching(){
+  let ok=0;
+  document.querySelectorAll('#matchArea .matchRow').forEach(row=>{
+    row.classList.remove('good','bad');
+    const concept = row.dataset.concept;
+    const correct = MATCH_ROWS.find(r=>r[0]===concept)[1];
+    const sel = row.querySelector('select').value;
+    if(sel && sel===correct){ row.classList.add('good'); ok++; }
+    else row.classList.add('bad');
+  });
+  document.getElementById('matchHint').innerHTML = "<b>💡 Resultado:</b> " + ok + "/" + MATCH_ROWS.length + " correctas.";
+  toast("Relacionar revisado.");
+  if(ok === MATCH_ROWS.length) markDone('match_done');
+}
+function resetMatching(){
+  state.matchSel = {};
+  save();
+  renderMatching();
+  document.getElementById('matchHint').innerHTML = "<b>💡 Pista:</b> composición = qué hay; configuración = cómo está ordenado.";
+  toast("Relacionar reiniciado.");
+}
+
+/* Crossword */
+function renderClues(){
+  document.getElementById('cluesA').innerHTML = CLUES_A.map(x=>`<li><b>${x.num}.</b> ${x.clue}</li>`).join("");
+  document.getElementById('cluesD').innerHTML = CLUES_D.map(x=>`<li><b>${x.num}.</b> ${x.clue}</li>`).join("");
+}
+function renderCrossword(){
+  const gridEl=document.getElementById('cwGrid');
+  gridEl.innerHTML="";
+  const H=CW_GRID.length, W=CW_GRID[0].length;
+  gridEl.style.gridTemplateColumns = `repeat(${W}, 34px)`;
+  let i=0;
+  for(let r=0;r<H;r++){
+    for(let c=0;c<W;c++){
+      const ch = CW_GRID[r][c];
+      const cell=document.createElement('div');
+      cell.className="cwCell" + (ch==="#" ? " block":"");
+      if(ch !== "#"){
+        const num = CW_NUMS[r][c];
+        if(num>0){
+          const n=document.createElement('div');
+          n.className="cwNum";
+          n.textContent=num;
+          cell.appendChild(n);
+        }
+        const inp=document.createElement('input');
+        inp.maxLength=1;
+        inp.dataset.sol = ch;
+        inp.value = (state.cwVals[i] || "");
+        inp.addEventListener('input', ()=>{
+          inp.value = (inp.value||"").toUpperCase().replace(/[^A-ZÑ]/g,"").slice(0,1);
+          state.cwVals[i]=inp.value;
+          save();
+        });
+        cell.appendChild(inp);
+        i++;
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+}
+function checkCrossword(){
+  let ok=0,total=0;
+  document.querySelectorAll('#cwGrid .cwCell').forEach(cell=>{ cell.classList.remove('ok','bad'); });
+  document.querySelectorAll('#cwGrid .cwCell input').forEach(inp=>{
+    total++;
+    const v=(inp.value||"").toUpperCase();
+    const sol=inp.dataset.sol;
+    const cell=inp.closest('.cwCell');
+    if(v && v===sol){ ok++; cell.classList.add('ok'); }
+    else cell.classList.add('bad');
+  });
+  toast("Crucigrama: " + ok + "/" + total + " letras correctas.");
+  if(ok===total) markDone('cw_done');
+}
+function resetCrossword(){
+  state.cwVals=[];
+  save();
+  renderCrossword();
+  toast("Crucigrama reiniciado.");
+}
+
+/* Word search */
+let wsStart=null;
+function renderWordSearch(){
+  const gridEl=document.getElementById('wsGrid');
+  const listEl=document.getElementById('wsList');
+  gridEl.innerHTML="";
+  listEl.innerHTML="";
+  const size = WS_GRID.length;
+  gridEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+  WS_WORDS.forEach(w=>{
+    const tag=document.createElement('div');
+    tag.className="wsWord" + (state.wsFound[w] ? " done":"");
+    tag.id="wsW_"+w;
+    tag.textContent=w;
+    listEl.appendChild(tag);
+  });
+
+  for(let r=0;r<size;r++){
+    for(let c=0;c<size;c++){
+      const d=document.createElement('div');
+      d.className="wsCell";
+      d.textContent=WS_GRID[r][c];
+      d.dataset.r=r; d.dataset.c=c;
+      d.addEventListener('click', ()=>wsClick(r,c));
+      gridEl.appendChild(d);
+    }
+  }
+  (state.wsCellsFound||[]).forEach(pos=>{
+    const el=document.querySelector(`.wsCell[data-r="${pos.r}"][data-c="${pos.c}"]`);
+    if(el) el.classList.add('found');
+  });
+  document.getElementById('wsLine').textContent = "Selección: —";
+}
+function clearWSSelection(){
+  document.querySelectorAll('.wsCell.sel').forEach(el=>el.classList.remove('sel'));
+}
+function wsClick(r,c){
+  clearWSSelection();
+  const el=document.querySelector(`.wsCell[data-r="${r}"][data-c="${c}"]`);
+  if(!wsStart){
+    wsStart={r,c};
+    if(el) el.classList.add('sel');
+    document.getElementById('wsLine').textContent = `Selección: inicio (${r+1},${c+1})`;
+    return;
+  }
+  const start=wsStart;
+  wsStart=null;
+  const dr = r-start.r;
+  const dc = c-start.c;
+  const stepR = dr===0 ? 0 : dr/Math.abs(dr);
+  const stepC = dc===0 ? 0 : dc/Math.abs(dc);
+  if(!(dr===0 || dc===0 || Math.abs(dr)===Math.abs(dc))){
+    toast("Selecciona en línea recta (horizontal, vertical o diagonal).");
+    return;
+  }
+  const len = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+  let s="";
+  let cells=[];
+  for(let i=0;i<len;i++){
+    const rr=start.r + stepR*i;
+    const cc=start.c + stepC*i;
+    const cellEl=document.querySelector(`.wsCell[data-r="${rr}"][data-c="${cc}"]`);
+    if(cellEl) cellEl.classList.add('sel');
+    cells.push({r:rr,c:cc});
+    s += WS_GRID[rr][cc];
+  }
+  const rev = s.split("").reverse().join("");
+  document.getElementById('wsLine').textContent = "Selección: " + s;
+
+  function markWord(word){
+    state.wsFound[word]=true;
+    const tag=document.getElementById("wsW_"+word);
+    if(tag) tag.classList.add("done");
+    cells.forEach(pos=>{
+      const cellEl=document.querySelector(`.wsCell[data-r="${pos.r}"][data-c="${pos.c}"]`);
+      if(cellEl) cellEl.classList.add("found");
+    });
+    state.wsCellsFound = (state.wsCellsFound||[]).concat(cells);
+    save();
+    toast("¡Encontrada: " + word + "!");
+  }
+
+  if(WS_WORDS.includes(s) && !state.wsFound[s]) markWord(s);
+  else if(WS_WORDS.includes(rev) && !state.wsFound[rev]) markWord(rev);
+  else toast("No coincide con palabra objetivo.");
+
+  const foundCount = Object.values(state.wsFound).filter(Boolean).length;
+  if(foundCount === WS_WORDS.length) markDone('ws_done');
+}
+function resetWordSearch(){
+  state.wsFound = {};
+  state.wsCellsFound = [];
+  save();
+  renderWordSearch();
+  toast("Sopa de letras reiniciada.");
+}
+
+/* INIT */
+load();
+document.getElementById('nameInput').value = state.name ? state.name : "";
+if(state.name){
+  document.getElementById('gateMsg').innerHTML = "<b>✅</b> Hola, " + state.name + ". Puedes continuar donde te quedaste.";
+}
+updateHeader();
+renderMatching();
+renderClues();
+renderCrossword();
+renderWordSearch();
+
+</script>
+</body>
+</html>
